@@ -154,6 +154,51 @@ class PedidoController extends Controller
         return $pdf->download('pedidos-pendientes-' . date('Y-m-d') . '.pdf');
     }
 
+    public function pendientesResumenPDF(Request $request)
+    {
+        if (!auth()->check() || auth()->user()->rol !== 'admin') {
+            return redirect()->route('visitador.home');
+        }
+
+        $drogueriaId = $request->input('drogueria_id');
+        $zona = $request->input('zona');
+
+        $transferencias = $this->getTransferenciasPendientes($drogueriaId, $zona);
+
+        // Totales por producto (solo pedidos pendientes)
+        $totalesPorProducto = [];
+        $totalUnidades = 0;
+        foreach ($transferencias as $transferencia) {
+            foreach ($transferencia->pedidos->where('estado', 'pendiente') as $pedido) {
+                $nombre = $pedido->producto->nombre ?? 'Sin producto';
+                if (!isset($totalesPorProducto[$nombre])) {
+                    $totalesPorProducto[$nombre] = 0;
+                }
+                $totalesPorProducto[$nombre] += $pedido->cantidad;
+                $totalUnidades += $pedido->cantidad;
+            }
+        }
+        arsort($totalesPorProducto);
+
+        // Nombres de filtros para el encabezado
+        $drogueriaNombre = 'Todas';
+        if ($drogueriaId && $drogueriaId !== 'todas') {
+            $drogueria = Drogeria::find($drogueriaId);
+            $drogueriaNombre = $drogueria ? $drogueria->nombre : 'Todas';
+        }
+
+        $zonaNombre = ($zona && $zona !== 'todas') ? $zona : 'Todas';
+
+        $pdf = \PDF::loadView('admin.pedidos.pendientes-resumen-pdf', compact(
+            'totalesPorProducto',
+            'totalUnidades',
+            'drogueriaNombre',
+            'zonaNombre'
+        ));
+
+        return $pdf->download('resumen-unidades-producto-' . date('Y-m-d') . '.pdf');
+    }
+
     public function showPendiente(Transferencia $transferencia)
     {
         if (!auth()->check() || auth()->user()->rol !== 'admin') {

@@ -7,9 +7,14 @@
             <div class="card">
                 <div class="card-header d-flex justify-content-between align-items-center">
                     <h5 class="mb-0">Pedidos pendientes</h5>
-                    <a href="{{ route('admin.pedidos.pendientes.pdf', ['drogueria_id' => $drogueriaId, 'zona' => $zona]) }}" class="btn btn-danger btn-sm">
-                        <i class="fas fa-file-pdf me-1"></i> Descargar PDF
-                    </a>
+                    <div class="d-flex gap-2">
+                        <a href="{{ route('admin.pedidos.pendientes.resumen-pdf', ['drogueria_id' => $drogueriaId, 'zona' => $zona]) }}" class="btn btn-success btn-sm">
+                            <i class="fas fa-file-pdf me-1"></i> Descargar resumen
+                        </a>
+                        <a href="{{ route('admin.pedidos.pendientes.pdf', ['drogueria_id' => $drogueriaId, 'zona' => $zona]) }}" class="btn btn-danger btn-sm">
+                            <i class="fas fa-file-pdf me-1"></i> Descargar PDF completo
+                        </a>
+                    </div>
                 </div>
                 <div class="card-body">
                     @if(session('success'))
