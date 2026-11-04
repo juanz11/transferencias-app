@@ -7,12 +7,6 @@
             <h2>{{ __('Clientes') }}</h2>
         </div>
         <div class="col-md-6 text-end">
-            <form action="{{ route('clientes.index') }}" method="GET" class="d-inline-flex mb-3 w-100">
-                <input type="text" name="search" class="form-control me-2" placeholder="Buscar por código o nombre" value="{{ $search ?? '' }}">
-                <button type="submit" class="btn btn-outline-primary">
-                    <i class="fas fa-search"></i> Buscar
-                </button>
-            </form>
             <a href="{{ route('clientes.create') }}" class="btn btn-primary">
                 <i class="fas fa-plus"></i> {{ __('Nuevo Cliente') }}
             </a>
@@ -24,6 +18,44 @@
             {{ session('success') }}
         </div>
     @endif
+
+    <form action="{{ route('clientes.index') }}" method="GET" class="mb-3">
+        <div class="row g-2">
+            <div class="col-md-4">
+                <input type="text" name="search" class="form-control" placeholder="Buscar por código o nombre" value="{{ $search ?? '' }}">
+            </div>
+            <div class="col-md-3">
+                <select name="drogueria_id" class="form-control">
+                    <option value="todas" {{ !$drogueriaId || $drogueriaId === 'todas' ? 'selected' : '' }}>Todas las droguerías</option>
+                    @foreach($droguerias as $drogueria)
+                        <option value="{{ $drogueria->id }}" {{ $drogueriaId == $drogueria->id ? 'selected' : '' }}>
+                            {{ $drogueria->nombre }}
+                        </option>
+                    @endforeach
+                </select>
+            </div>
+            <div class="col-md-3">
+                <select name="zona" class="form-control">
+                    <option value="todas" {{ !$zona || $zona === 'todas' ? 'selected' : '' }}>Todas las zonas</option>
+                    @foreach($zonas as $z)
+                        <option value="{{ $z }}" {{ $zona == $z ? 'selected' : '' }}>
+                            {{ $z }}
+                        </option>
+                    @endforeach
+                </select>
+            </div>
+            <div class="col-md-2">
+                <div class="d-flex gap-2">
+                    <button type="submit" class="btn btn-outline-primary flex-grow-1">
+                        <i class="fas fa-search"></i> Filtrar
+                    </button>
+                    <a href="{{ route('clientes.index') }}" class="btn btn-outline-secondary">
+                        Limpiar
+                    </a>
+                </div>
+            </div>
+        </div>
+    </form>
 
     <div class="card">
         <div class="card-body">
@@ -50,7 +82,7 @@
                             <tr>
                                 <td>{{ $cliente->codigo_cliente }}</td>
                                 <td>{{ $cliente->nombre_cliente }}</td>
-                                <td>{{ $cliente->drogueria->nombre ?? 'N/A' }}</td>
+                                <td>{{ $cliente->drogueriaRelacion->nombre ?? 'N/A' }}</td>
                                 <td>{{ $cliente->zona ?? '-' }}</td>
                                 <td>
                                     <div class="btn-group" role="group">
@@ -72,7 +104,7 @@
                 </table>
                 
                 <div class="d-flex justify-content-center mt-4">
-                    {{ $clientes->appends(['search' => $search])->links() }}
+                    {{ $clientes->appends(['search' => $search, 'drogueria_id' => $drogueriaId, 'zona' => $zona])->links() }}
                 </div>
             </div>
         </div>

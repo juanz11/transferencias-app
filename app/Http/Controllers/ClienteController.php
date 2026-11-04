@@ -15,16 +15,29 @@ class ClienteController extends Controller
         }
 
         $search = $request->get('search', '');
-        
-        $clientes = Cliente::with('drogueria')
+        $drogueriaId = $request->get('drogueria_id', '');
+        $zona = $request->get('zona', '');
+
+        $clientes = Cliente::with('drogueriaRelacion')
             ->when($search, function($query) use ($search) {
-                $query->where('codigo_cliente', 'like', "%{$search}%")
+                $query->where(function($q) use ($search) {
+                    $q->where('codigo_cliente', 'like', "%{$search}%")
                       ->orWhere('nombre_cliente', 'like', "%{$search}%");
+                });
+            })
+            ->when($drogueriaId && $drogueriaId !== 'todas', function($query) use ($drogueriaId) {
+                $query->where('drogueria', $drogueriaId);
+            })
+            ->when($zona && $zona !== 'todas', function($query) use ($zona) {
+                $query->where('zona', $zona);
             })
             ->orderBy('nombre_cliente')
             ->paginate(15);
-            
-        return view('clientes.index', compact('clientes', 'search'));
+
+        $droguerias = Drogeria::orderBy('nombre')->get();
+        $zonas = Cliente::whereNotNull('zona')->where('zona', '!=', '')->distinct()->orderBy('zona')->pluck('zona');
+
+        return view('clientes.index', compact('clientes', 'search', 'drogueriaId', 'droguerias', 'zona', 'zonas'));
     }
 
     public function create()

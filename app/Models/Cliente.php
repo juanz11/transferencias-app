@@ -15,7 +15,7 @@ class Cliente extends Model
         'zona'
     ];
 
-    public function drogueria()
+    public function drogueriaRelacion()
     {
         return $this->belongsTo(Drogeria::class, 'drogueria');
     }
