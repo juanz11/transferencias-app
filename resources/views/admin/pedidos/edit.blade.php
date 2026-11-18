@@ -102,7 +102,7 @@
                             <div class="col-md-6">
                                 <label class="form-label">Droguería actual</label>
                                 <p class="form-control-plaintext mb-0">
-                                    {{ optional(optional($transferencia->cliente)->drogueria)->nombre }}
+                                    {{ optional(optional($transferencia->cliente)->drogueriaRelacion)->nombre }}
                                 </p>
                             </div>
                         </div>

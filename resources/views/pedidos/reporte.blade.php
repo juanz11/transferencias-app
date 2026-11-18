@@ -72,7 +72,7 @@
                                             <td>{{ optional(optional($pedido->transferenciaConfirmada)->created_at)->format('d/m/Y') ?? '-' }}</td>
                                             <td>{{ optional(optional(optional($pedido->transferenciaConfirmada)->transferencia)->visitador)->nombre ?? '-' }}</td>
                                             <td>{{ optional(optional(optional($pedido->transferenciaConfirmada)->transferencia)->cliente)->nombre_cliente ?? '-' }}</td>
-                                            <td>{{ optional(optional(optional(optional($pedido->transferenciaConfirmada)->transferencia)->cliente)->drogueria)->nombre ?? (optional(\App\Models\Drogeria::find(optional(optional(optional($pedido->transferenciaConfirmada)->transferencia)->cliente)->drogueria))->nombre ?? '-') }}</td>
+                                            <td>{{ optional(optional(optional(optional($pedido->transferenciaConfirmada)->transferencia)->cliente)->drogueriaRelacion)->nombre ?? '-' }}</td>
                                             <td>{{ optional($pedido->producto)->nombre ?? '-' }}</td>
                                             <td>{{ $pedido->cantidad }}</td>
                                             <td>{{ $pedido->descuento }}%</td>

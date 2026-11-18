@@ -319,7 +319,7 @@ class PedidoController extends Controller
             return redirect()->route('visitador.home');
         }
 
-        $transferencia->load(['visitador', 'cliente.drogueria']);
+        $transferencia->load(['visitador', 'cliente.drogueriaRelacion']);
         $visitadores = Visitador::orderBy('nombre')->get();
         $droguerias = Drogeria::orderBy('nombre')->get();
         $clientes = Cliente::orderBy('nombre_cliente')->get();
@@ -437,7 +437,7 @@ class PedidoController extends Controller
         $userEmail = auth()->user()->email;
         $visitador = Visitador::where('email', $userEmail)->firstOrFail();
 
-        $query = Pedido::with(['transferencia.cliente.drogueria', 'producto'])
+        $query = Pedido::with(['transferencia.cliente.drogueriaRelacion', 'producto'])
             ->where('estado', 'pendiente')
             ->whereHas('transferencia', function($q) use ($visitador) {
                 $q->where('visitador_id', $visitador->id);
@@ -499,7 +499,7 @@ class PedidoController extends Controller
     {
         $query = PedidoConfirmado::with([
             'transferenciaConfirmada.transferencia.visitador',
-            'transferenciaConfirmada.transferencia.cliente.drogueria',
+            'transferenciaConfirmada.transferencia.cliente.drogueriaRelacion',
             'producto'
         ]);
 
@@ -784,7 +784,7 @@ class PedidoController extends Controller
             } else {
                 $pedidosConRelaciones = PedidoConfirmado::with([
                     'transferenciaConfirmada.transferencia.visitador',
-                    'transferenciaConfirmada.transferencia.cliente.drogueria',
+                    'transferenciaConfirmada.transferencia.cliente.drogueriaRelacion',
                     'producto'
                 ])->whereIn('id', $pedidos->pluck('id')->all())->get();
 
